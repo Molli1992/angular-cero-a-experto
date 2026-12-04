@@ -14,11 +14,7 @@ export class HomePage {
   productsResource = rxResource({
     params: () => ({}),
     stream: () => {
-      return this.productsService.getProducts({
-        limit: 9,
-        offset: 0,
-        gender: '',
-      });
+      return this.productsService.getProducts({});
     },
   });
 }

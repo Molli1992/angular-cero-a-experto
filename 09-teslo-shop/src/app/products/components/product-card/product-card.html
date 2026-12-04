@@ -1,12 +1,17 @@
-<div class="card bg-base-100 shadow-sm animate-fadeIn">
+<div
+  [routerLink]="['/product', product().slug]"
+  class="card bg-base-100 shadow-sm animate-fadeIn cursor-pointer"
+>
   <figure>
-    <img [src]="imageUrl()" [alt]="product().title" />
+    <img [src]="product().images | productImage" [alt]="product().title" />
   </figure>
   <div class="card-body">
-    <h2 class="font-montserrat font-bold text-accent text-xl">{{ product().title }}</h2>
+    <h2 class="font-montserrat font-bold text-accent text-xl hover:underline">
+      {{ product().title }}
+    </h2>
     <p>{{ product().description | slice: 0 : 70 }}...</p>
     <div class="card-actions justify-end">
-      <a [routerLink]="['/product', product().slug]" class="link link-accent">View product</a>
+      <a class="link link-accent">View product</a>
     </div>
   </div>
 </div>
