@@ -1,4 +1,7 @@
 <h1 class="text-3xl font-bold cont-montserrat">{{ gender() }}</h1>
+<h3 class="text-lg">
+  Page - <span class="text-secondary">{{ this.paginationService.currentPage() }}</span>
+</h3>
 
 <br />
 
@@ -9,3 +12,8 @@
     <p>Products not found</p>
   }
 </div>
+
+<app-pagination
+  [pages]="productsResource.value()?.pages ?? 0"
+  [currentPage]="this.paginationService.currentPage()"
+/>
