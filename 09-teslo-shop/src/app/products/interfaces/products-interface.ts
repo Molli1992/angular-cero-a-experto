@@ -1,4 +1,4 @@
-import { User } from '@auth/interfaces/user-interface';
+import { User } from '@auth/interfaces/auth-interface';
 
 export interface ProductsResponse {
   count: number;
