@@ -4,7 +4,6 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@auth/services/auth-service';
 import { Alert } from '@shared/components/alert/alert';
 import { AlertConfig } from '@shared/interfaces/alertInterfaces';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'auth-login-page',
@@ -16,7 +15,6 @@ export class LoginPage {
   authService = inject(AuthService);
   formBuilder = inject(FormBuilder);
   hasError = signal(false);
-  isPosting = signal(false);
 
   alertConfig: AlertConfig = {
     type: 'error',

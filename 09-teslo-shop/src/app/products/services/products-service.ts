@@ -38,10 +38,7 @@ export class ProductsService {
           gender: gender,
         },
       })
-      .pipe(
-        tap((resp) => console.log(resp)),
-        tap((products) => this.productsCache.set(key, products)),
-      );
+      .pipe(tap((products) => this.productsCache.set(key, products)));
   }
 
   getProductByIdSlug(idSlug: string): Observable<Product> {

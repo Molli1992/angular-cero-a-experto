@@ -60,7 +60,18 @@
       </li>
     </ul>
   </div>
-  <div class="navbar-end">
-    <a class="btn">Button</a>
+  <div class="navbar-end gap-4">
+    @if (authService.authStatus() === AuthStatus.Authenticated) {
+      <button class="btn btn-ghost">{{ authService.user()?.fullName }}</button>
+      <button class="btn btn-error" (click)="authService.logout()">Logout</button>
+    }
+    <!---->
+    @else if (authService.authStatus() === AuthStatus.NotAuthenticated) {
+      <a class="btn btn-secondary" routerLink="/auth/login">Login</a>
+    }
+    <!---->
+    @else {
+      <button class="btn btn-ghost">Loading...</button>
+    }
   </div>
 </div>

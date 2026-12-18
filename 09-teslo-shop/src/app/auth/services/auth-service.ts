@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { AuthResponse, AuthStatus, User } from '@auth/interfaces/auth-interface';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
 
 const baseUrl = environment.baseUrl;
@@ -13,7 +13,7 @@ const baseUrl = environment.baseUrl;
 export class AuthService {
   private _authStatus = signal<AuthStatus>(AuthStatus.Checking);
   private _user = signal<User | null>(null);
-  private _token = signal<string | null>(null);
+  private _token = signal<string | null>(localStorage.getItem('token'));
 
   private http = inject(HttpClient);
 
@@ -38,55 +38,56 @@ export class AuthService {
         password: password,
       })
       .pipe(
-        tap((resp) => {
-          this._user.set(resp.user);
-          this._token.set(resp.token);
-          this._authStatus.set(AuthStatus.Authenticated);
-          localStorage.setItem('token', resp.token);
-        }),
-        map(() => true),
-        catchError(() => {
-          this._user.set(null);
-          this._token.set(null);
-          this._authStatus.set(AuthStatus.NotAuthenticated);
-
-          return of(false);
-        }),
+        map((resp) => this.handleAuthSuccess(resp)),
+        catchError((error: any) => this.handleAuthError(error)),
       );
+  }
+
+  logout() {
+    this._user.set(null);
+    this._token.set(null);
+    this._authStatus.set(AuthStatus.NotAuthenticated);
+    localStorage.removeItem('token');
   }
 
   checkAuthStatus(): Observable<boolean> {
     const token = localStorage.getItem('token');
 
     if (!token) {
-      this._user.set(null);
-      this._token.set(null);
-      this._authStatus.set(AuthStatus.NotAuthenticated);
-
+      this.logout();
       return of(false);
     }
 
+    return this.http.get<AuthResponse>(`${baseUrl}/auth/check-status`).pipe(
+      map((resp) => this.handleAuthSuccess(resp)),
+      catchError((error: any) => this.handleAuthError(error)),
+    );
+  }
+
+  private handleAuthSuccess(resp: AuthResponse): boolean {
+    this._user.set(resp.user);
+    this._token.set(resp.token);
+    this._authStatus.set(AuthStatus.Authenticated);
+    localStorage.setItem('token', resp.token);
+    return true;
+  }
+
+  private handleAuthError(error: any): Observable<boolean> {
+    console.log(error);
+    this.logout();
+    return of(false);
+  }
+
+  register(fullName: string, email: string, password: string): Observable<boolean> {
     return this.http
-      .get<AuthResponse>(`${baseUrl}/auth/check-status`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      .post<AuthResponse>(`${baseUrl}/auth/register`, {
+        fullName: fullName,
+        email: email,
+        password: password,
       })
       .pipe(
-        tap((resp) => {
-          this._user.set(resp.user);
-          this._token.set(resp.token);
-          this._authStatus.set(AuthStatus.Authenticated);
-          localStorage.setItem('token', resp.token);
-        }),
-        map(() => true),
-        catchError(() => {
-          this._user.set(null);
-          this._token.set(null);
-          this._authStatus.set(AuthStatus.NotAuthenticated);
-
-          return of(false);
-        }),
+        map((resp) => this.handleAuthSuccess(resp)),
+        catchError((error: any) => this.handleAuthError(error)),
       );
   }
 }
