@@ -1,0 +1,11 @@
+@if (productResource.isLoading()) {
+  <div class="flex justify-center items-center h-[calc(100vh-96px)]">
+    <span class="loading loading-spinner loading-xl"></span>
+  </div>
+}
+<!---->
+@else if (productResource.hasValue()) {
+  <div>
+    <product-detail [product]="productResource.value()" />
+  </div>
+}

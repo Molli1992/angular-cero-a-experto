@@ -53,4 +53,17 @@ export class ProductsService {
       tap((product) => this.productCache.set(key, product)),
     );
   }
+
+  getProductById(id: string): Observable<Product> {
+    const key = id;
+
+    if (this.productCache.has(key)) {
+      return of(this.productCache.get(key)!);
+    }
+
+    return this.http.get<Product>(`${baseUrl}/products/${key}`).pipe(
+      tap((resp) => console.log(resp)),
+      tap((product) => this.productCache.set(key, product)),
+    );
+  }
 }

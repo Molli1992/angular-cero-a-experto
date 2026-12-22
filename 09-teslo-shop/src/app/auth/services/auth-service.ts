@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { AuthResponse, AuthStatus, User } from '@auth/interfaces/auth-interface';
+import { AuthResponse, AuthStatus, User, UserRoles } from '@auth/interfaces/auth-interface';
 import { catchError, map, Observable, of } from 'rxjs';
 import { environment } from 'src/environments/environment.development';
 
@@ -28,8 +28,8 @@ export class AuthService {
   });
 
   user = computed<User | null>(() => this._user());
-
   token = computed<string | null>(() => this._token());
+  isAdmin = computed(() => this._user()?.roles.includes(UserRoles.Admin) ?? false);
 
   login(email: string, password: string): Observable<boolean> {
     return this.http

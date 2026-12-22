@@ -61,6 +61,10 @@
     </ul>
   </div>
   <div class="navbar-end gap-4">
+    @if (isAdmin()) {
+      <a class="btn btn-ghost" routerLink="/admin/home">Dash</a>
+    }
+    <!---->
     @if (authService.authStatus() === AuthStatus.Authenticated) {
       <button class="btn btn-ghost">{{ authService.user()?.fullName }}</button>
       <button class="btn btn-error" (click)="authService.logout()">Logout</button>

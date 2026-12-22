@@ -10,5 +10,6 @@ import { AuthStatus } from '@auth/interfaces/auth-interface';
 })
 export class FrontNavbar {
   authService = inject(AuthService);
+  isAdmin = this.authService.isAdmin;
   readonly AuthStatus = AuthStatus;
 }
